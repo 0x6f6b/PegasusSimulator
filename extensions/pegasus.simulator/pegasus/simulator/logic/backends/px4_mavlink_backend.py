@@ -751,7 +751,7 @@ class PX4MavlinkBackend(Backend):
                 self._sensor_data.abs_pressure,
                 self._sensor_data.diff_pressure,
                 self._sensor_data.pressure_alt,
-                self._sensor_data.altitude,
+                self._sensor_data.temperature,  # was the GPS altitude in mm, which PX4 reported as the baro temperature
                 fields_updated,
             )
         except:
