@@ -56,7 +56,7 @@ class MonocularCamera(GraphicalSensor):
         # Configurations of the camera
         self._depth = config.get("depth", True)
         self._position = config.get("position", np.array([0.30, 0.0, 0.0]))
-        self._orientation = config.get("orientation", np.array([0.0, 0.0, 180.0]))
+        self._orientation = config.get("orientation", np.array([0.0, 0.0, 0.0]))  # [yaw, pitch, roll] in degrees; [0, 0, 0] looks forward, +pitch tilts down
         self._resolution = config.get("resolution", (1920, 1200))
         self._clipping_range = config.get("clipping_range", (0.05, 100.0))
         self._frequency = config.get("frequency", 30)
@@ -104,7 +104,10 @@ class MonocularCamera(GraphicalSensor):
             resolution=self._resolution)
         
         # Set the camera position locally with respect to the drone
-        self._camera.set_local_pose(np.array(self._position), Rotation.from_euler("ZYX", self._orientation, degrees=True).as_quat())
+        # scipy gives (x, y, z, w), Isaac expects (w, x, y, z). The old default of a 180 deg roll only looked forward
+        # because (1, 0, 0, 0) read in the wrong order happens to be the identity; any other orientation came out wrong.
+        q_xyzw = Rotation.from_euler("ZYX", self._orientation, degrees=True).as_quat()
+        self._camera.set_local_pose(np.array(self._position), np.roll(q_xyzw, 1))
         
     def start(self):
 
